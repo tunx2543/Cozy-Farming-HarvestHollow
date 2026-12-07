@@ -188,12 +188,12 @@
        which switches the whole page once it is loaded. Keep the logic in step with i18n/core.js detectLang. -->
   <script>
     (function () {
-      var T = { en: 'Waking up the farm\\u2026', bg: '\\u0424\\u0435\\u0440\\u043c\\u0430\\u0442\\u0430 \\u0441\\u0435 \\u0441\\u044a\\u0431\\u0443\\u0436\\u0434\\u0430\\u2026', th: 'กำลังเตรียมฟาร์ม…' };
+      var T = { en: 'Waking up the farm…', bg: 'Фермата се събужда…', th: 'กำลังเตรียมฟาร์ม…' };
       var L = '';
       try { L = localStorage.getItem('hh.lang') || ''; } catch (e) { L = ''; }
       if (L !== 'en' && L !== 'bg' && L !== 'th') {
         var n = (navigator.languages && navigator.languages[0]) || navigator.language || '';
-        L = /^bg\b/i.test(n) ? 'bg' : 'en';
+        L = /^bg\b/i.test(n) ? 'bg' : /^th\b/i.test(n) ? 'th' : 'en';
       }
       var opts = document.querySelectorAll('#boot .lang-opt');
       function paint(l, text) {
