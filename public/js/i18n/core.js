@@ -76,7 +76,8 @@ const areas = new Map();
 /** name -> { load, value: { [lang]: any }, loading } */
 const datas = new Map();
 const EN = Object.create(null);
-let BG = Object.create(null);\nlet TH = Object.create(null);
+let BG = Object.create(null);
+let TH = Object.create(null);
 const listeners = new Set();
 const missing = new Set();
 
@@ -87,24 +88,28 @@ export const wantedLang = () => want;
 
 function loadArea(a, l = want) {
   if (a[l] || !a.loaders[l]) return Promise.resolve();
-  if (!a.loading) {
-    a.loading = lazyImport(`bg/${a.name}`, a.load).then((m) => {
-      a.bg = (m && (m.default ?? m.catalog)) || {};
-      Object.assign(BG, a.bg);
+  if (!a.loading[l]) {
+    a.loading[l] = lazyImport(`${l}/${a.name}`, a.loaders[l]).then((m) => {
+      a[l] = (m && (m.default ?? m.catalog)) || {};
+      Object.assign(l === 'bg' ? BG : TH, a[l]);
     }).catch((err) => {
-      a.loading = null;
-      console.warn(`i18n: the Bulgarian catalog '${a.name}' did not load`, err);
+      a.loading[l] = null;
+      console.warn(`i18n: the ${l} catalog '${a.name}' did not load`, err);
     });
   }
-  return a.loading;
+  return a.loading[l];
 }
 function loadData(d, l = want) {
   if (d.value[l] !== undefined || !d.loaders[l]) return Promise.resolve();
-  if (!d.loading) {
-    d.loading = lazyImport(`bg/${d.name}`, d.load).then((m) => { d.value.bg = (m && (m.default ?? m)) || null; })
-      .catch((err) => { d.loading = null; console.warn(`i18n: '${d.name}' did not load`, err); });
+  if (!d.loading[l]) {
+    d.loading[l] = lazyImport(`${l}/${d.name}`, d.loaders[l]).then((m) => {
+      d.value[l] = (m && (m.default ?? m)) || null;
+    }).catch((err) => {
+      d.loading[l] = null;
+      console.warn(`i18n: '${d.name}' did not load for ${l}`, err);
+    });
   }
-  return d.loading;
+  return d.loading[l];
 }
 function loadAll(l) {
   if (l === 'en') return Promise.resolve();
@@ -133,7 +138,7 @@ export function register(name, en, bgLoader, thLoader) {
     if (Object.hasOwn(EN, k)) console.warn(`i18n: key '${k}' is defined twice (area '${name}')`);
     EN[k] = en[k];
   }
-  const a = { name, en, bg: null, th: null, loaders: { bg: bgLoader || null, th: thLoader || null }, loading: null };
+  const a = { name, en, bg: null, th: null, loaders: { bg: bgLoader || null, th: thLoader || null }, loading: {} };
   areas.set(name, a);
   // an area registered after the first load (a lazily imported panel) loads at once and re-renders when it lands
   if (want !== 'en' && firstLoad) loadArea(a, want).then(() => { if (cur === want) emit(); });
@@ -142,7 +147,7 @@ export function register(name, en, bgLoader, thLoader) {
 /** Lazy per-language data that is not a catalog (the content names table): data(name) is null until loaded. */
 export function registerData(name, bgLoader, thLoader) {
   if (datas.has(name)) return;
-  const d = { name, loaders: { bg: bgLoader || null, th: thLoader || null }, value: {}, loading: null };
+  const d = { name, loaders: { bg: bgLoader || null, th: thLoader || null }, value: {}, loading: {} };
   datas.set(name, d);
   if (want !== 'en' && firstLoad) loadData(d, want).then(() => { if (cur === want) emit(); });
 }
