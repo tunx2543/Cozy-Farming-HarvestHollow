@@ -220,7 +220,7 @@ test('the Bulgarian names table: real content ids, a gender, the forms a sentenc
   }
 });
 
-test('the first language: a remembered choice, else the browser language (bg*), else English', () => {
+test('the first language: a remembered choice, else the browser language (bg* / th*), else English', () => {
   assert.equal(I.detectLang('bg', ['en-US']), 'bg');
   assert.equal(I.detectLang('en', ['bg-BG']), 'en');
   assert.equal(I.detectLang(null, ['bg-BG', 'en']), 'bg');
@@ -228,6 +228,9 @@ test('the first language: a remembered choice, else the browser language (bg*), 
   assert.equal(I.detectLang(null, ['en-GB', 'bg']), 'en');
   assert.equal(I.detectLang('fr', []), 'en');
   assert.equal(I.detectLang(undefined, 'bg-BG'), 'bg');
+  assert.equal(I.detectLang('th', ['en-US']), 'th');
+  assert.equal(I.detectLang(null, ['th-TH', 'en']), 'th');
+  assert.equal(I.detectLang(undefined, 'th'), 'th');
 });
 
 test('live constants follow the language: ERR_TEXT and SWATCH_NAMES read the catalog when used', async () => {
