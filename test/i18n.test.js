@@ -233,6 +233,18 @@ test('the first language: a remembered choice, else the browser language (bg* / 
   assert.equal(I.detectLang(undefined, 'th'), 'th');
 });
 
+test('Thai catalogs load and return translated core UI strings', async () => {
+  try {
+    await I.__loadForTest('th');
+    assert.equal(I.lang(), 'th');
+    assert.equal(I.t('lang.label'), 'ภาษา');
+    assert.equal(I.t('settings.title'), 'ตั้งค่า');
+    assert.equal(I.t('shell.boot.waking'), 'กำลังเตรียมฟาร์ม…');
+  } finally {
+    I.__setForTest('en');
+  }
+});
+
 test('live constants follow the language: ERR_TEXT and SWATCH_NAMES read the catalog when used', async () => {
   const { ERR_TEXT, SWATCH_NAMES, errText } = await import('../public/js/ui/index.js');
   I.__setForTest('en');
