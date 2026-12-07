@@ -77,4 +77,4 @@ export const LAZY_AREAS = [
 ];
 
 /** Every area with its English catalog loaded: [area, en, () => import(bg)] (tests and tools). */
-export const allAreas = async () => [...AREAS, ...await Promise.all(LAZY_AREAS.map(async ([a, en, bg]) => [a, (await en()).default, bg]))];
+export const allAreas = async () => [...AREAS, ...await Promise.all(LAZY_AREAS.map(async ([a, en, bg, th]) => [a, (await en()).default, bg, th]))];
