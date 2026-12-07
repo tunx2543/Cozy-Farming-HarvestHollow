@@ -217,7 +217,8 @@ function pluralOfN(n) {
 
 /** The raw catalog value of a key in the language in effect (English when Bulgarian has none). */
 export function raw(key) {
-  if (cur === 'bg' && BG[key] !== undefined) return BG[key];\n  if (cur === 'th' && TH[key] !== undefined) return TH[key];
+  if (cur === 'bg' && BG[key] !== undefined) return BG[key];
+  if (cur === 'th' && TH[key] !== undefined) return TH[key];
   if (EN[key] !== undefined) {
     if (cur !== 'en' && !missing.has(key)) missing.add(key);
     return EN[key];
@@ -564,7 +565,8 @@ export function ordinal(n, g = 'm') {
     const end = g === 'f' ? 'а' : g === 'n' ? 'о' : 'и';
     return `${v}-${stem}${end}`;
   }
-  if (cur === 'th') return `${v}`;\n  const suf = tens >= 11 && tens <= 13 ? 'th' : last === 1 ? 'st' : last === 2 ? 'nd' : last === 3 ? 'rd' : 'th';
+  if (cur === 'th') return `${v}`;
+  const suf = tens >= 11 && tens <= 13 ? 'th' : last === 1 ? 'st' : last === 2 ? 'nd' : last === 3 ? 'rd' : 'th';
   return `${v}${suf}`;
 }
 
