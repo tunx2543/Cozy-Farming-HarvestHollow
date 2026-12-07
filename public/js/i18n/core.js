@@ -485,6 +485,7 @@ export function fmtShort(n) {
 // "3 дни 4 ч"), a no-break space between a number and its unit so a line never ends on a bare number
 const NB = ' ';
 const UNITS = {
+  th: { s: (n) => `${n} วินาที`, m: (n) => `${n} นาที`, h: (n) => `${n} ชม.`, d: (n) => `${n} วัน` },
   en: { s: (n) => `${n}s`, m: (n) => `${n}m`, h: (n) => `${n}h`, d: (n) => `${n}d` },
   bg: { s: (n) => `${n}${NB}сек`, m: (n) => `${n}${NB}мин`, h: (n) => `${n}${NB}ч`, d: (n) => `${n}${NB}${n === 1 ? 'ден' : 'дни'}` },
 };
