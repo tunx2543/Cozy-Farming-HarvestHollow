@@ -73,7 +73,7 @@ export const AREAS = [
  * ui/harness/boot.js only when the farm's server offers the helper).
  */
 export const LAZY_AREAS = [
-  ['harness', () => import('./en/harness.js'), () => import('./bg/harness.js')],
+  ['harness', () => import('./en/harness.js'), () => import('./bg/harness.js'), () => import('./th/harness.js')],
 ];
 
 /** Every area with its English catalog loaded: [area, en, () => import(bg)] (tests and tools). */
