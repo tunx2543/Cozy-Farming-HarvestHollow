@@ -368,7 +368,7 @@ export function createSettings(S) {
     ];
   }
 
-  /** Language (i18n): the two languages in their own words; a tap switches the whole game at once (ui/index.js relocalize). */
+  /** Language (i18n): every available language in its own words; a tap switches the whole game at once (ui/index.js relocalize). */
   function langRow() {
     const row = h('div.set-row.set-lang', h('span.lbl', { id: 'set-lang' }, t('lang.label')));
     const group = h('div.seg', { role: 'group', 'aria-labelledby': 'set-lang' });
