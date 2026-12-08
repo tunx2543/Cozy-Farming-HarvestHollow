@@ -65,7 +65,46 @@
 
   <main class="ld" id="landing">
     <!-- English · Български (ui/lang-toggle.js, js/landing.js) -->
-    <div class="ld-lang" id="ld-lang"></div>
+    <div class="ld-lang" id="ld-lang">
+      <div class="lang-pick" role="group" aria-label="Language / ภาษา">
+        <button class="lang-opt" type="button" lang="en" data-lang="en" aria-pressed="true">English</button>
+        <span class="lang-dot" aria-hidden="true">·</span>
+        <button class="lang-opt" type="button" lang="bg" data-lang="bg" aria-pressed="false">Български</button>
+        <span class="lang-dot" aria-hidden="true">·</span>
+        <button class="lang-opt" type="button" lang="th" data-lang="th" aria-pressed="false">ไทย</button>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var host = document.getElementById('ld-lang');
+        if (!host) return;
+        function current() {
+          try {
+            var saved = localStorage.getItem('hh.lang');
+            if (saved === 'en' || saved === 'bg' || saved === 'th') return saved;
+          } catch (e) {}
+          var nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+          return /^th\\b/i.test(nav) ? 'th' : /^bg\\b/i.test(nav) ? 'bg' : 'en';
+        }
+        function paint() {
+          var selected = current();
+          host.querySelectorAll('[data-lang]').forEach(function (button) {
+            button.setAttribute('aria-pressed', String(button.dataset.lang === selected));
+          });
+        }
+        host.addEventListener('click', function (event) {
+          var button = event.target.closest && event.target.closest('[data-lang]');
+          if (!button) return;
+          var language = button.dataset.lang;
+          try { localStorage.setItem('hh.lang', language); } catch (e) {}
+          document.documentElement.lang = language;
+          paint();
+          window.dispatchEvent(new CustomEvent('hh:pick-lang', { detail: { lang: language } }));
+        });
+        paint();
+        window.addEventListener('hh:lang', paint);
+      })();
+    </script>
     <div class="ld-stage">
       <!-- the living farm: the still first, the orbit video once the page has painted (js/landing.js) -->
       <div class="ld-orb" id="ld-orb" aria-hidden="true">
