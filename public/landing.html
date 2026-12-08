@@ -95,6 +95,9 @@
         host.addEventListener('click', function (event) {
           var button = event.target.closest && event.target.closest('[data-lang]');
           if (!button) return;
+          // Once the module-based picker is live, it owns this click and loads the real catalog.
+          // This inline handler is only the pre-module fallback; do not race it with setLang().
+          if (window.__hhLangLive) return;
           var language = button.dataset.lang;
           try { localStorage.setItem('hh.lang', language); } catch (e) {}
           document.documentElement.lang = language;
