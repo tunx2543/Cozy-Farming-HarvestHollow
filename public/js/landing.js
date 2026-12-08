@@ -295,7 +295,7 @@ async function boot() {
   await ready();
   relabel();
   document.documentElement.classList.remove('i18n-wait');
-  $('ld-lang').append(langToggle());
+  $('ld-lang').replaceChildren(langToggle());
   onLang(() => {
     relabel();
     // the sheets built so far say it again (what was typed stays); the screenshots re-say themselves (front/gallery.js)
