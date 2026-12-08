@@ -1,2 +1,5 @@
-// Thai catalog fallback: untranslated keys safely use the English source catalog.
-export default {};
+export default {
+'boot.assets.failed':'ไฟล์เกมบางส่วนโหลดไม่สำเร็จ กรุณาโหลดหน้าใหม่เพื่อดึงไฟล์จากฟาร์มของคุณ',
+'boot.assets.retry':'ไฟล์เกมบางส่วนโหลดไม่สำเร็จ กรุณาโหลดหน้าใหม่เพื่อลองอีกครั้ง',
+'boot.assets.reload':'โหลดหน้าใหม่'
+};
