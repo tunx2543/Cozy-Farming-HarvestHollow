@@ -180,7 +180,7 @@
       <p class="boot-line" id="boot-line"><span class="spin" aria-hidden="true"></span><span id="boot-text" role="status" aria-live="polite">Waking up the farm…</span><span class="boot-pct" id="boot-pct" aria-hidden="true"></span>
         <span class="boot-prog" aria-hidden="true"><i id="boot-prog"></i></span></p>
       <!-- the language toggle (i18n): works before any module has loaded (the inline script below), remembered per device -->
-      <div class="lang-pick" role="group" aria-label="English / Български"><button type="button" class="lang-opt" data-lang="en" lang="en">English</button><span class="lang-dot" aria-hidden="true">·</span><button type="button" class="lang-opt" data-lang="bg" lang="bg">Български</button></div>
+      <div class="lang-pick" role="group" aria-label="English / Български / ไทย"><button type="button" class="lang-opt" data-lang="en" lang="en">English</button><span class="lang-dot" aria-hidden="true">·</span><button type="button" class="lang-opt" data-lang="bg" lang="bg">Български</button><span class="lang-dot" aria-hidden="true">·</span><button type="button" class="lang-opt" data-lang="th" lang="th">ไทย</button></div>
     </div>
   </section>
   <!-- i18n boot (lane A): the language before main.js loads: the remembered choice, else the browser's (bg* -> Bulgarian).
@@ -188,12 +188,12 @@
        which switches the whole page once it is loaded. Keep the logic in step with i18n/core.js detectLang. -->
   <script>
     (function () {
-      var T = { en: 'Waking up the farm\u2026', bg: '\u0424\u0435\u0440\u043c\u0430\u0442\u0430 \u0441\u0435 \u0441\u044a\u0431\u0443\u0436\u0434\u0430\u2026' };
+      var T = { en: 'Waking up the farm…', bg: 'Фермата се събужда…', th: 'กำลังเตรียมฟาร์ม…' };
       var L = '';
       try { L = localStorage.getItem('hh.lang') || ''; } catch (e) { L = ''; }
-      if (L !== 'en' && L !== 'bg') {
+      if (L !== 'en' && L !== 'bg' && L !== 'th') {
         var n = (navigator.languages && navigator.languages[0]) || navigator.language || '';
-        L = /^bg\b/i.test(n) ? 'bg' : 'en';
+        L = /^bg\b/i.test(n) ? 'bg' : /^th\b/i.test(n) ? 'th' : 'en';
       }
       var opts = document.querySelectorAll('#boot .lang-opt');
       function paint(l, text) {
