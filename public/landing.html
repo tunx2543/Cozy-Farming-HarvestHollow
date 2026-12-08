@@ -84,7 +84,7 @@
             if (saved === 'en' || saved === 'bg' || saved === 'th') return saved;
           } catch (e) {}
           var nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
-          return /^th\\b/i.test(nav) ? 'th' : /^bg\\b/i.test(nav) ? 'bg' : 'en';
+          return /^th\b/i.test(nav) ? 'th' : /^bg\b/i.test(nav) ? 'bg' : 'en';
         }
         function paint() {
           var selected = current();
