@@ -32,7 +32,7 @@
       try { L = localStorage.getItem('hh.lang') || ''; } catch (e) { L = ''; }
       if (L !== 'en' && L !== 'bg' && L !== 'th') {
         var n = (navigator.languages && navigator.languages[0]) || navigator.language || '';
-        L = /^bg\b/i.test(n) ? 'bg' : 'en';
+        L = /^bg\b/i.test(n) ? 'bg' : /^th\b/i.test(n) ? 'th' : 'en';
       }
       document.documentElement.lang = L;
       if (L !== 'en') {
