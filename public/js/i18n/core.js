@@ -35,12 +35,12 @@
 
 import { lazyImport } from '../net/lazy.js';
 
-export const LANGS = Object.freeze(['en', 'bg']);
+export const LANGS = Object.freeze(['en', 'bg', 'th']);
 /** Each language in its own words: the picker's labels, never translated. */
-export const LANG_NAMES = Object.freeze({ en: 'English', bg: 'Български' });
+export const LANG_NAMES = Object.freeze({ en: 'English', bg: 'Български', th: 'ไทย' });
 /** Number and date locales per language (English keeps exactly the formats the game always had). */
-const NUM_LOCALE = { en: 'en-US', bg: 'bg-BG' };
-const DATE_LOCALE = { en: 'en-GB', bg: 'bg-BG' };
+const NUM_LOCALE = { en: 'en-US', bg: 'bg-BG', th: 'th-TH' };
+const DATE_LOCALE = { en: 'en-GB', bg: 'bg-BG', th: 'th-TH' };
 export const STORAGE_KEY = 'hh.lang';
 
 const isBrowser = typeof document !== 'undefined' && typeof window !== 'undefined';
@@ -52,7 +52,7 @@ const isBrowser = typeof document !== 'undefined' && typeof window !== 'undefine
 export function detectLang(stored, navLangs = []) {
   if (LANGS.includes(stored)) return stored;
   const first = (Array.isArray(navLangs) ? navLangs : [navLangs]).find((l) => typeof l === 'string' && l);
-  return first && /^bg\b/i.test(first) ? 'bg' : 'en';
+  return first && /^bg\b/i.test(first) ? 'bg' : first && /^th\b/i.test(first) ? 'th' : 'en';
 }
 
 function readStored() {
@@ -77,6 +77,7 @@ const areas = new Map();
 const datas = new Map();
 const EN = Object.create(null);
 let BG = Object.create(null);
+let TH = Object.create(null);
 const listeners = new Set();
 const missing = new Set();
 
@@ -85,36 +86,40 @@ export const lang = () => cur;
 /** The language a switch is on its way to (equals lang() once its catalogs are in). */
 export const wantedLang = () => want;
 
-function loadArea(a) {
-  if (a.bg || !a.load) return Promise.resolve();
-  if (!a.loading) {
-    a.loading = lazyImport(`bg/${a.name}`, a.load).then((m) => {
-      a.bg = (m && (m.default ?? m.catalog)) || {};
-      Object.assign(BG, a.bg);
+function loadArea(a, l = want) {
+  if (a[l] || !a.loaders[l]) return Promise.resolve();
+  if (!a.loading[l]) {
+    a.loading[l] = lazyImport(`${l}/${a.name}`, a.loaders[l]).then((m) => {
+      a[l] = (m && (m.default ?? m.catalog)) || {};
+      Object.assign(l === 'bg' ? BG : TH, a[l]);
     }).catch((err) => {
-      a.loading = null;
-      console.warn(`i18n: the Bulgarian catalog '${a.name}' did not load`, err);
+      a.loading[l] = null;
+      console.warn(`i18n: the ${l} catalog '${a.name}' did not load`, err);
     });
   }
-  return a.loading;
+  return a.loading[l];
 }
-function loadData(d) {
-  if (d.value.bg !== undefined || !d.load) return Promise.resolve();
-  if (!d.loading) {
-    d.loading = lazyImport(`bg/${d.name}`, d.load).then((m) => { d.value.bg = (m && (m.default ?? m)) || null; })
-      .catch((err) => { d.loading = null; console.warn(`i18n: '${d.name}' did not load`, err); });
+function loadData(d, l = want) {
+  if (d.value[l] !== undefined || !d.loaders[l]) return Promise.resolve();
+  if (!d.loading[l]) {
+    d.loading[l] = lazyImport(`${l}/${d.name}`, d.loaders[l]).then((m) => {
+      d.value[l] = (m && (m.default ?? m)) || null;
+    }).catch((err) => {
+      d.loading[l] = null;
+      console.warn(`i18n: '${d.name}' did not load for ${l}`, err);
+    });
   }
-  return d.loading;
+  return d.loading[l];
 }
 function loadAll(l) {
   if (l === 'en') return Promise.resolve();
-  return Promise.all([...[...areas.values()].map(loadArea), ...[...datas.values()].map(loadData)]);
+  return Promise.all([...[...areas.values()].map((a) => loadArea(a, l)), ...[...datas.values()].map((d) => loadData(d, l))]);
 }
 
 let firstLoad = null;
 /** The first language's catalogs are in (always resolves; a failed Bulgarian load falls back to English). */
 export function ready() {
-  if (!firstLoad) firstLoad = loadAll(want).then(() => { if (want === 'bg') switchTo('bg', { quiet: true }); });
+  if (!firstLoad) firstLoad = loadAll(want).then(() => { if (want !== 'en') switchTo(want, { quiet: true }); });
   return firstLoad;
 }
 
@@ -127,24 +132,24 @@ export function loaded() {
 }
 
 /** Register an area: its English catalog (the source) and the loader of its Bulgarian one. Idempotent per area. */
-export function register(name, en, bgLoader) {
+export function register(name, en, bgLoader, thLoader) {
   if (areas.has(name)) return;
   for (const k of Object.keys(en || {})) {
     if (Object.hasOwn(EN, k)) console.warn(`i18n: key '${k}' is defined twice (area '${name}')`);
     EN[k] = en[k];
   }
-  const a = { name, en, bg: null, load: bgLoader || null, loading: null };
+  const a = { name, en, bg: null, th: null, loaders: { bg: bgLoader || null, th: thLoader || null }, loading: {} };
   areas.set(name, a);
   // an area registered after the first load (a lazily imported panel) loads at once and re-renders when it lands
-  if (want === 'bg' && firstLoad) loadArea(a).then(() => { if (cur === 'bg') emit(); });
+  if (want !== 'en' && firstLoad) loadArea(a, want).then(() => { if (cur === want) emit(); });
 }
 
 /** Lazy per-language data that is not a catalog (the content names table): data(name) is null until loaded. */
-export function registerData(name, bgLoader) {
+export function registerData(name, bgLoader, thLoader) {
   if (datas.has(name)) return;
-  const d = { name, load: bgLoader, value: {}, loading: null };
+  const d = { name, loaders: { bg: bgLoader || null, th: thLoader || null }, value: {}, loading: {} };
   datas.set(name, d);
-  if (want === 'bg' && firstLoad) loadData(d).then(() => { if (cur === 'bg') emit(); });
+  if (want !== 'en' && firstLoad) loadData(d, want).then(() => { if (cur === want) emit(); });
 }
 export function data(name) {
   const d = datas.get(name);
@@ -181,7 +186,7 @@ export async function setLang(l, { persist = true } = {}) {
   await (firstLoad || ready());
   await loadAll(l);
   if (want !== l) return cur;                      // a newer choice won meanwhile
-  if (l === 'bg' && ![...areas.values()].some((a) => a.bg)) { want = cur; return cur; }   // offline: stay as we are
+  if (l !== 'en' && ![...areas.values()].some((a) => a[l])) { want = cur; return cur; }   // offline: stay as we are
   if (cur !== l) switchTo(l);
   else if (from !== l) emit();                     // the first load switched quietly on its way: say so now
   return cur;
@@ -212,7 +217,8 @@ function pluralOfN(n) {
 
 /** The raw catalog value of a key in the language in effect (English when Bulgarian has none). */
 export function raw(key) {
-  if (cur !== 'en' && BG[key] !== undefined) return BG[key];
+  if (cur === 'bg' && BG[key] !== undefined) return BG[key];
+  if (cur === 'th' && TH[key] !== undefined) return TH[key];
   if (EN[key] !== undefined) {
     if (cur !== 'en' && !missing.has(key)) missing.add(key);
     return EN[key];
@@ -479,6 +485,7 @@ export function fmtShort(n) {
 // "3 дни 4 ч"), a no-break space between a number and its unit so a line never ends on a bare number
 const NB = ' ';
 const UNITS = {
+  th: { s: (n) => `${n} วินาที`, m: (n) => `${n} นาที`, h: (n) => `${n} ชม.`, d: (n) => `${n} วัน` },
   en: { s: (n) => `${n}s`, m: (n) => `${n}m`, h: (n) => `${n}h`, d: (n) => `${n}d` },
   bg: { s: (n) => `${n}${NB}сек`, m: (n) => `${n}${NB}мин`, h: (n) => `${n}${NB}ч`, d: (n) => `${n}${NB}${n === 1 ? 'ден' : 'дни'}` },
 };
@@ -559,6 +566,7 @@ export function ordinal(n, g = 'm') {
     const end = g === 'f' ? 'а' : g === 'n' ? 'о' : 'и';
     return `${v}-${stem}${end}`;
   }
+  if (cur === 'th') return `${v}`;
   const suf = tens >= 11 && tens <= 13 ? 'th' : last === 1 ? 'st' : last === 2 ? 'nd' : last === 3 ? 'rd' : 'th';
   return `${v}${suf}`;
 }
